@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户模型
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("member") // admin, member
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 关系
+  projects   ProjectMember[]
+  tasks      Task[]          @relation("assignedTo")
+  createdTasks Task[]        @relation("createdBy")
+  comments   Comment[]
+}
+
+// 项目成员关联
+model ProjectMember {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  projectId Int
+  role      String   @default("member") // owner, admin, member
+  joinedAt  DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@unique([userId, projectId])
+}
+
+// 项目
+model Project {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  key         String   @unique // 项目 key，如 TODO, PROJ
+  ownerId     Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner     User             @relation(fields: [ownerId], references: [id])
+  members   ProjectMember[]
+  boards    Board[]
+}
+
+// 看板
+model Board {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  name      String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+}
+
+// 任务
+model Task {
+  id          Int        @id @default(autoincrement())
+  boardId     Int
+  title       String
+  description String?
+  position    Int        @default(0)
+  priority    String     @default("medium") // low, medium, high, urgent
+  dueDate     DateTime?
+  status      String     @default("todo") // todo, in_progress, done
+  assigneeId  Int?
+  creatorId   Int
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  board     Board      @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  assignee  User?      @relation("assignedTo", fields: [assigneeId], references: [id])
+  creator   User       @relation("createdBy", fields: [creatorId], references: [id])
+  comments  Comment[]
+  tags      TaskTag[]
+}
+
+// 任务标签
+model Tag {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  color     String    @default("#3b82f6")
+  createdAt DateTime  @default(now())
+
+  tasks TaskTag[]
+}
+
+// 任务-标签关联
+model TaskTag {
+  taskId Int
+  tagId  Int
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, tagId])
+}
+
+// 评论
+model Comment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int
+  userId    Int
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task User @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+}
