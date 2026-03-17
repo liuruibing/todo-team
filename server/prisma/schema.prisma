@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 用户
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String?
+  password  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  projects  Project[]
+  tasks     Task[]
+}
+
+// 项目
+model Project {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  boards     Board[]
+  tasks      Task[]
+}
+
+// 看板
+model Board {
+  id        Int       @id @default(autoincrement())
+  name      String
+  position  Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  projectId Int
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  tasks     Task[]
+}
+
+// 任务
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  position    Int        @default(0)
+  dueDate     DateTime?
+  priority    String     @default("medium") // low, medium, high
+  status      String     @default("todo")   // todo, in_progress, done
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  boardId     Int
+  board       Board      @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  projectId   Int
+  project     Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  userId      Int
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
