@@ -5,11 +5,14 @@ import { Board, Task } from '../types'
 interface BoardColumnProps {
   board: Board
   onTaskClick: (task: Task) => void
+  onCreateTask: (title: string) => void
 }
 
-export default function BoardColumn({ board, onTaskClick }: BoardColumnProps) {
+export default function BoardColumn({ board, onTaskClick, onCreateTask }: BoardColumnProps) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
+  const [showAdd, setShowAdd] = useState(false)
+  const [newTaskTitle, setNewTaskTitle] = useState('')
 
   useEffect(() => {
     loadTasks()
@@ -28,26 +31,38 @@ export default function BoardColumn({ board, onTaskClick }: BoardColumnProps) {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'urgent': return 'bg-red-100 border-red-300'
-      case 'high': return 'bg-orange-100 border-orange-300'
-      case 'medium': return 'bg-yellow-100 border-yellow-300'
-      default: return 'bg-gray-100 border-gray-300'
+      case 'urgent': return 'border-red-500'
+      case 'high': return 'border-orange-500'
+      case 'medium': return 'border-yellow-500'
+      default: return 'border-gray-300'
+    }
+  }
+
+  const handleAddTask = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (newTaskTitle.trim()) {
+      onCreateTask(newTaskTitle.trim())
+      setNewTaskTitle('')
+      setShowAdd(false)
     }
   }
 
   if (loading) {
-    return <div className="w-72 bg-gray-100 rounded-lg p-4">加载中...</div>
+    return <div className="w-72 bg-gray-100 rounded-lg p-4 flex-shrink-0">加载中...</div>
   }
 
   return (
     <div className="w-72 bg-gray-100 rounded-lg p-4 flex-shrink-0">
-      <h3 className="font-semibold text-gray-700 mb-3">{board.name}</h3>
-      <div className="space-y-2 overflow-y-auto max-h-[calc(100vh-200px)]">
+      <h3 className="font-semibold text-gray-700 mb-3 flex items-center justify-between">
+        {board.name}
+        <span className="text-xs bg-gray-200 px-2 py-0.5 rounded-full">{tasks.length}</span>
+      </h3>
+      <div className="space-y-2 overflow-y-auto max-h-[calc(100vh-250px)]">
         {tasks.map((task) => (
           <div
             key={task.id}
             onClick={() => onTaskClick(task)}
-            className={`bg-white p-3 rounded-lg shadow-sm border-l-4 cursor-pointer hover:shadow-md transition ${getPriorityColor(task.priority)}`}
+            className={}
           >
             <h4 className="font-medium text-gray-800">{task.title}</h4>
             {task.description && (
@@ -67,9 +82,27 @@ export default function BoardColumn({ board, onTaskClick }: BoardColumnProps) {
             </div>
           </div>
         ))}
-        <button className="w-full py-2 text-gray-500 hover:bg-gray-200 rounded text-sm">
-          + 添加任务
-        </button>
+        
+        {showAdd ? (
+          <form onSubmit={handleAddTask} className="mt-2">
+            <input
+              type="text"
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              placeholder="输入任务标题"
+              className="w-full border rounded px-2 py-1 text-sm"
+              autoFocus
+            />
+            <div className="flex gap-1 mt-1">
+              <button type="submit" className="text-xs bg-blue-600 text-white px-2 py-1 rounded">添加</button>
+              <button type="button" onClick={() => setShowAdd(false)} className="text-xs text-gray-500">取消</button>
+            </div>
+          </form>
+        ) : (
+          <button onClick={() => setShowAdd(true)} className="w-full py-2 text-gray-500 hover:bg-gray-200 rounded text-sm">
+            + 添加任务
+          </button>
+        )}
       </div>
     </div>
   )
