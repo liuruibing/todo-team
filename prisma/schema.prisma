@@ -20,6 +20,7 @@ model User {
 
   // 关系
   projects   ProjectMember[]
+  ownedProjects Project[]
   tasks      Task[]          @relation("assignedTo")
   createdTasks Task[]        @relation("createdBy")
   comments   Comment[]
@@ -119,6 +120,6 @@ model Comment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  task User @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id])
 }
