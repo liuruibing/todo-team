@@ -62,7 +62,7 @@ export default function BoardColumn({ board, onTaskClick, onCreateTask }: BoardC
           <div
             key={task.id}
             onClick={() => onTaskClick(task)}
-            className={}
+            className={`bg-white p-3 rounded shadow-sm cursor-pointer hover:shadow-md border-l-4 ${getPriorityColor(task.priority)}`}
           >
             <h4 className="font-medium text-gray-800">{task.title}</h4>
             {task.description && (

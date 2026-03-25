@@ -25,7 +25,7 @@ router.post('/', authMiddleware, async (req: Request, res: Response) => {
       return res.status(404).json({ error: '看板不存在' })
     }
 
-    const isMember = board.project.members.some(m => m.userId === userId) || 
+    const isMember = board.project.members.some((m: any) => m.userId === userId) ||
                      board.project.ownerId === userId
     if (!isMember) {
       return res.status(403).json({ error: '无权限' })
@@ -76,7 +76,7 @@ router.get('/board/:boardId', authMiddleware, async (req: Request, res: Response
       return res.status(404).json({ error: '看板不存在' })
     }
 
-    const isMember = board.project.members.some(m => m.userId === userId) || 
+    const isMember = board.project.members.some((m: any) => m.userId === userId) ||
                      board.project.ownerId === userId
     if (!isMember) {
       return res.status(403).json({ error: '无权限' })
@@ -122,7 +122,7 @@ router.get('/:id', authMiddleware, async (req: Request, res: Response) => {
       return res.status(404).json({ error: '任务不存在' })
     }
 
-    const isMember = task.board.project.members.some(m => m.userId === userId) || 
+    const isMember = task.board.project.members.some((m: any) => m.userId === userId) ||
                      task.board.project.ownerId === userId
     if (!isMember) {
       return res.status(403).json({ error: '无权限' })
@@ -151,7 +151,7 @@ router.put('/:id', authMiddleware, async (req: Request, res: Response) => {
       return res.status(404).json({ error: '任务不存在' })
     }
 
-    const isMember = task.board.project.members.some(m => m.userId === userId) || 
+    const isMember = task.board.project.members.some((m: any) => m.userId === userId) ||
                      task.board.project.ownerId === userId
     if (!isMember) {
       return res.status(403).json({ error: '无权限' })
@@ -198,7 +198,7 @@ router.put('/:id/move', authMiddleware, async (req: Request, res: Response) => {
       return res.status(404).json({ error: '任务不存在' })
     }
 
-    const isMember = task.board.project.members.some(m => m.userId === userId) || 
+    const isMember = task.board.project.members.some((m: any) => m.userId === userId) ||
                      task.board.project.ownerId === userId
     if (!isMember) {
       return res.status(403).json({ error: '无权限' })
@@ -235,7 +235,7 @@ router.delete('/:id', authMiddleware, async (req: Request, res: Response) => {
       return res.status(404).json({ error: '任务不存在' })
     }
 
-    const isMember = task.board.project.members.some(m => m.userId === userId) || 
+    const isMember = task.board.project.members.some((m: any) => m.userId === userId) ||
                      task.board.project.ownerId === userId
     if (!isMember) {
       return res.status(403).json({ error: '无权限' })
